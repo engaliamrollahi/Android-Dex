@@ -192,7 +192,7 @@ class AndroidDexPolicyScreen(carContext: CarContext) : Screen(carContext) {
             .addRow(
                 Row.Builder()
                     .setTitle("Version")
-                    .addText("Android Dex v1.2.0 (Build 3)")
+                    .addText("Android Dex v1.3.0 (Build 4)")
                     .build(),
             )
             .build()

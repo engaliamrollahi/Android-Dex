@@ -83,8 +83,11 @@ import com.example.core.model.AppLanguage
 import com.example.core.model.DesktopWindowId
 import com.example.core.model.DexTab
 import com.example.core.model.DockPosition
+import com.example.core.model.PlayUpdateMode
 import com.example.core.strings.DexStrings
 import com.example.core.strings.getDexStrings
+import com.example.core.update.PlayUpdateManager
+import com.example.core.update.PlayUpdateUiState
 import com.example.ui.components.CompatibilityBadge
 import com.example.ui.components.LiveIndicatorDot
 import com.example.ui.components.WallpaperBackground
@@ -94,9 +97,18 @@ import com.example.ui.tabs.GuideTabScreen
 import com.example.ui.tabs.SettingsTabScreen
 import com.example.ui.theme.AndroidDexTheme
 import com.example.ui.theme.JetBrainsMonoFontFamily
+import androidx.compose.material.icons.rounded.SystemUpdate
+import androidx.compose.material3.LinearProgressIndicator
 
 @Composable
-fun AndroidDexApp(viewModel: DexViewModel) {
+fun AndroidDexApp(
+    viewModel: DexViewModel,
+    updateState: PlayUpdateUiState = PlayUpdateUiState.Idle,
+    onCheckForUpdate: () -> Unit = {},
+    onStartUpdate: (PlayUpdateMode) -> Unit = {},
+    onCompleteFlexibleUpdate: () -> Unit = {},
+    onOpenPlayStore: () -> Unit = {},
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val strings = remember(state.settings.language) { getDexStrings(state.settings.language) }
     val snackbarHostState = remember { SnackbarHostState() }
@@ -167,6 +179,74 @@ fun AndroidDexApp(viewModel: DexViewModel) {
                                 onOpenQuickSettings = { viewModel.toggleQuickSettings() },
                             )
 
+                            // Global Play In-App Update banner when downloading or ready to install
+                            when (val upd = updateState) {
+                                is PlayUpdateUiState.Downloaded -> {
+                                    Surface(
+                                        color = MaterialTheme.colorScheme.primaryContainer,
+                                        modifier = Modifier.fillMaxWidth().testTag("global_update_ready_banner"),
+                                    ) {
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(horizontal = 14.dp, vertical = 6.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                        ) {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                                modifier = Modifier.weight(1f),
+                                            ) {
+                                                Icon(
+                                                    Icons.Rounded.SystemUpdate,
+                                                    contentDescription = null,
+                                                    tint = MaterialTheme.colorScheme.primary,
+                                                    modifier = Modifier.size(18.dp),
+                                                )
+                                                Text(
+                                                    text = strings.updatesReadyToInstall,
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                )
+                                            }
+                                            TextButton(
+                                                onClick = onCompleteFlexibleUpdate,
+                                                modifier = Modifier.heightIn(min = 48.dp).testTag("global_update_restart_button"),
+                                            ) {
+                                                Text(strings.updatesRestartAndInstall, fontWeight = FontWeight.Bold)
+                                            }
+                                        }
+                                    }
+                                }
+                                is PlayUpdateUiState.Downloading -> {
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.9f))
+                                            .padding(horizontal = 14.dp, vertical = 6.dp),
+                                    ) {
+                                        Text(
+                                            text = "${strings.updatesDownloading} (${PlayUpdateManager.formatBytes(upd.bytesDownloaded)} / ${PlayUpdateManager.formatBytes(upd.totalBytesToDownload)})",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontFamily = JetBrainsMonoFontFamily,
+                                        )
+                                        Spacer(Modifier.height(4.dp))
+                                        if (upd.totalBytesToDownload > 0L) {
+                                            LinearProgressIndicator(
+                                                progress = { upd.progressFraction },
+                                                modifier = Modifier.fillMaxWidth(),
+                                            )
+                                        } else {
+                                            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                                        }
+                                    }
+                                }
+                                else -> Unit
+                            }
+
                             // Main workspace content
                             Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                                 val content: @Composable (DexTab) -> Unit = { tab ->
@@ -216,11 +296,19 @@ fun AndroidDexApp(viewModel: DexViewModel) {
                                             state = state,
                                             strings = strings,
                                             viewModel = viewModel,
+                                            updateState = updateState,
+                                            onCheckForUpdate = onCheckForUpdate,
+                                            onStartUpdate = onStartUpdate,
+                                            onCompleteFlexibleUpdate = onCompleteFlexibleUpdate,
+                                            onOpenPlayStore = onOpenPlayStore,
                                         )
                                         DexTab.ABOUT -> AboutTabScreen(
                                             state = state,
                                             strings = strings,
                                             onOpenUrl = viewModel::openUrl,
+                                            updateState = updateState,
+                                            onCheckForUpdate = onCheckForUpdate,
+                                            onOpenPlayStore = onOpenPlayStore,
                                         )
                                     }
                                 }
@@ -447,7 +535,7 @@ private fun DexTopStatusBar(
                     shape = RoundedCornerShape(999.dp),
                 ) {
                     Text(
-                        text = "v1.2.0",
+                        text = "v1.3.0",
                         style = MaterialTheme.typography.labelSmall,
                         fontFamily = JetBrainsMonoFontFamily,
                         color = MaterialTheme.colorScheme.primary,

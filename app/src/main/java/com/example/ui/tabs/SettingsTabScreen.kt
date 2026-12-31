@@ -41,6 +41,8 @@ import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.Save
+import androidx.compose.material.icons.rounded.Shop
+import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Upload
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
@@ -48,6 +50,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -76,13 +79,17 @@ import com.example.core.model.AccentColor
 import com.example.core.model.AppLanguage
 import com.example.core.model.ClockStyle
 import com.example.core.model.DesktopDensity
+import com.example.core.model.DexSettings
 import com.example.core.model.DexTab
 import com.example.core.model.DexThemeMode
 import com.example.core.model.DockPosition
 import com.example.core.model.DrawerLayoutMode
+import com.example.core.model.PlayUpdateMode
 import com.example.core.model.WallpaperPreset
 import com.example.core.model.WorkspaceProfile
 import com.example.core.strings.DexStrings
+import com.example.core.update.PlayUpdateManager
+import com.example.core.update.PlayUpdateUiState
 import com.example.ui.components.DexGlassCard
 import com.example.ui.desktop.DexUiState
 import com.example.ui.desktop.DexViewModel
@@ -99,6 +106,11 @@ fun SettingsTabScreen(
     state: DexUiState,
     strings: DexStrings,
     viewModel: DexViewModel,
+    updateState: PlayUpdateUiState = PlayUpdateUiState.Idle,
+    onCheckForUpdate: () -> Unit = {},
+    onStartUpdate: (PlayUpdateMode) -> Unit = {},
+    onCompleteFlexibleUpdate: () -> Unit = {},
+    onOpenPlayStore: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val settings = state.settings
@@ -239,6 +251,158 @@ fun SettingsTabScreen(
                 }
                 state.cloudSyncError?.let { err ->
                     Text(err, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                }
+            }
+        }
+
+        // Google Play Lightweight In-App Updates
+        item {
+            SettingsCard(settings, strings.updatesTitle, Icons.Rounded.SystemUpdate) {
+                Text(
+                    text = strings.updatesSubtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        shape = RoundedCornerShape(999.dp),
+                    ) {
+                        Text(
+                            text = "v${DexSettings.APP_VERSION_NAME} (Build ${DexSettings.APP_VERSION_CODE})",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontFamily = JetBrainsMonoFontFamily,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        )
+                    }
+                    Surface(
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        shape = RoundedCornerShape(999.dp),
+                    ) {
+                        Text(
+                            text = strings.updatesDeltaBadge,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        )
+                    }
+                    Surface(
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        shape = RoundedCornerShape(999.dp),
+                    ) {
+                        Text(
+                            text = strings.updatesSplitBadge,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        )
+                    }
+                }
+
+                when (val upd = updateState) {
+                    PlayUpdateUiState.Idle -> Unit
+                    PlayUpdateUiState.Checking -> {
+                        Text(strings.updatesChecking, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                    }
+                    PlayUpdateUiState.UpToDate -> {
+                        Text(strings.updatesUpToDate, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                    }
+                    is PlayUpdateUiState.UpdateAvailable -> {
+                        Text(
+                            text = "${strings.updatesAvailableTitle} (Build ${upd.availableVersionCode})",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                            if (upd.isFlexibleAllowed) {
+                                Button(
+                                    onClick = { onStartUpdate(PlayUpdateMode.FLEXIBLE) },
+                                    modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("settings_update_flexible_button"),
+                                ) {
+                                    Text(strings.updatesStartFlexible, maxLines = 1)
+                                }
+                            }
+                            if (upd.isImmediateAllowed) {
+                                FilledTonalButton(
+                                    onClick = { onStartUpdate(PlayUpdateMode.IMMEDIATE) },
+                                    modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("settings_update_immediate_button"),
+                                ) {
+                                    Text(strings.updatesStartImmediate, maxLines = 1)
+                                }
+                            }
+                        }
+                    }
+                    is PlayUpdateUiState.Downloading -> {
+                        val sizeText = "${PlayUpdateManager.formatBytes(upd.bytesDownloaded)} / ${PlayUpdateManager.formatBytes(upd.totalBytesToDownload)}"
+                        Text("${strings.updatesDownloading} $sizeText", style = MaterialTheme.typography.bodySmall, fontFamily = JetBrainsMonoFontFamily)
+                        if (upd.totalBytesToDownload > 0L) {
+                            LinearProgressIndicator(progress = { upd.progressFraction }, modifier = Modifier.fillMaxWidth())
+                        } else {
+                            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        }
+                    }
+                    PlayUpdateUiState.Downloaded -> {
+                        Text(strings.updatesReadyToInstall, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+                        Button(
+                            onClick = onCompleteFlexibleUpdate,
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("settings_update_restart_button"),
+                        ) {
+                            Text(strings.updatesRestartAndInstall)
+                        }
+                    }
+                    PlayUpdateUiState.Installing -> {
+                        Text(strings.updatesInstalling, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                    }
+                    is PlayUpdateUiState.Unavailable -> {
+                        Text(strings.updatesUnavailable, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    is PlayUpdateUiState.Failed -> {
+                        Text("${strings.updatesFailed} (${upd.detail})", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                    }
+                }
+
+                SettingsToggleRow(strings.updatesAutoCheckLabel, settings.autoCheckPlayUpdates) {
+                    viewModel.setAutoCheckPlayUpdates(it)
+                }
+                Text(strings.updatesModeLabel, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(
+                        selected = settings.preferredUpdateMode == PlayUpdateMode.FLEXIBLE,
+                        onClick = { viewModel.setPreferredUpdateMode(PlayUpdateMode.FLEXIBLE) },
+                        label = { Text(strings.updatesModeFlexible) },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("settings_update_mode_flexible"),
+                    )
+                    FilterChip(
+                        selected = settings.preferredUpdateMode == PlayUpdateMode.IMMEDIATE,
+                        onClick = { viewModel.setPreferredUpdateMode(PlayUpdateMode.IMMEDIATE) },
+                        label = { Text(strings.updatesModeImmediate) },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("settings_update_mode_immediate"),
+                    )
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    FilledTonalButton(
+                        onClick = onCheckForUpdate,
+                        enabled = updateState !is PlayUpdateUiState.Checking && updateState !is PlayUpdateUiState.Downloading,
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("settings_check_updates_button"),
+                    ) {
+                        Icon(Icons.Rounded.Refresh, null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(strings.updatesCheckButton, maxLines = 1)
+                    }
+                    OutlinedButton(
+                        onClick = onOpenPlayStore,
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("settings_open_playstore_button"),
+                    ) {
+                        Icon(Icons.Rounded.Shop, null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(strings.updatesOpenPlayStore, maxLines = 1)
+                    }
                 }
             }
         }

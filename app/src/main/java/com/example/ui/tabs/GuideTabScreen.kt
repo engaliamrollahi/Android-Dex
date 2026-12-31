@@ -194,6 +194,7 @@ fun GuideTabScreen(
                 ArchPill("core/storage", if (fa) "ذخیره‌سازی محلی Jetpack DataStore، پروفایل‌ها و پشتیبان JSON" else "Local Jetpack DataStore, workspace profiles & validated JSON backup", MaterialTheme.colorScheme.primary)
                 ArchPill("core/ai (Gemini)", if (fa) "دستیار جمنای از طریق Firebase AI Logic و App Check بدون کلید API" else "Streaming Gemini Co-Pilot via Firebase AI Logic (gemini-4-hydrogen → gemini-3.5-flash-lite)", StatusOfficialGreen)
                 ArchPill("core/firebase", if (fa) "همگام‌سازی ابری Firestore و ورود Google از طریق Credential Manager" else "Zero-trust Cloud Firestore profile sync gated by Google Sign-In", StatusDesktopBlue)
+                ArchPill("core/update", if (fa) "سیستم آپدیت کم‌حجم رسمی گوگل پلی (Delta Patch + Split AAB + Flexible/Immediate)" else "Official Google Play In-App Updates 2.1.0 (delta patch, split AAB, Flexible/Immediate)", StatusOfficialGreen)
                 ArchPill("ui/desktop & tabs", if (fa) "دسکتاپ واکنش‌گرا DeX، پنل‌های چندگانه، دستیار جمنای، تنظیمات و راهنمای دوزبانه" else "Responsive DeX desktop, floating panels, Gemini tab, Settings/Guide/About", MaterialTheme.colorScheme.primary)
             }
         }
@@ -207,6 +208,7 @@ fun GuideTabScreen(
             ) {
                 BulletItem("•", if (fa) "دکمه‌های لمسی حداقل 48dp و حالت دکمه بزرگ برای رانندگی ایمن." else "Minimum 48dp touch targets and optional Large Button mode for automotive ergonomics.")
                 BulletItem("•", if (fa) "عدم وجود روت، عدم استفاده از Accessibility Service، عدم خواندن پیامک یا تماس و بدون SDK تبلیغاتی." else "Zero root access, zero Accessibility abuse, zero SMS/call-log permissions, and zero ad SDKs.")
+                BulletItem("•", if (fa) "آپدیت کم‌حجم فقط از طریق API رسمی گوگل پلی؛ بدون REQUEST_INSTALL_PACKAGES و بدون نصب APK خارجی." else "Lightweight updates run exclusively through Google Play In-App Updates — zero REQUEST_INSTALL_PACKAGES or sideloading.")
                 BulletItem("•", if (fa) "تأییدیه ایمنی اختیاری پیش از باز کردن برنامه‌های گوشی در حالت Driving Safe." else "Optional confirmation prompt before launching phone-side apps while Driving Safe Mode is enabled.")
             }
         }
@@ -221,6 +223,7 @@ fun GuideTabScreen(
                 BulletItem("•", if (fa) "برنامه در اتو دیده نمی‌شود؟ Developer Mode و Unknown Sources را بررسی کرده و گوشی را دوباره متصل کنید." else "Not visible on head unit? Verify Unknown Sources in Android Auto Developer Settings and replug USB.")
                 BulletItem("•", if (fa) "نمایشگر خارجی شناسایی نمی‌شود؟ مطمئن شوید آداپتور از DisplayPort Alt Mode پشتیبانی می‌کند." else "External display not detected? Confirm your phone and cable support USB-C DisplayPort Alt Mode.")
                 BulletItem("•", if (fa) "کنترل رسانه کار نمی‌کند؟ ابتدا یک پخش‌کننده موسیقی سازگار را در پس‌زمینه باز کنید." else "Media buttons unresponsive? Start a compatible music app once so Android assigns an active media session.")
+                BulletItem("•", if (fa) "آپدیت درون‌برنامه‌ای در دسترس نیست؟ این قابلیت فقط برای نسخه‌های نصب‌شده از گوگل پلی (Internal Testing یا Production) فعال می‌شود." else "In-app update unavailable? Play In-App Updates activate only for builds installed via Google Play (Internal Testing / Production).")
             }
         }
 

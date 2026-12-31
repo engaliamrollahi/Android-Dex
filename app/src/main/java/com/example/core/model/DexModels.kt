@@ -122,6 +122,16 @@ enum class DesktopDensity(val id: String) {
     }
 }
 
+enum class PlayUpdateMode(val id: String) {
+    FLEXIBLE("flexible"),
+    IMMEDIATE("immediate"),
+    ;
+
+    companion object {
+        fun fromId(id: String?): PlayUpdateMode = entries.firstOrNull { it.id == id } ?: FLEXIBLE
+    }
+}
+
 enum class DesktopWindowId {
     MEDIA_DECK,
     DIAGNOSTICS,
@@ -191,10 +201,12 @@ data class DexSettings(
     val hiddenAppIds: Set<String> = emptySet(),
     val recentAppIds: List<String> = listOf("shortcut_maps", "shortcut_media"),
     val profiles: List<WorkspaceProfile> = DEFAULT_PROFILES,
+    val autoCheckPlayUpdates: Boolean = true,
+    val preferredUpdateMode: PlayUpdateMode = PlayUpdateMode.FLEXIBLE,
 ) {
     companion object {
-        const val APP_VERSION_NAME = "1.2.0"
-        const val APP_VERSION_CODE = 3
+        const val APP_VERSION_NAME = "1.3.0"
+        const val APP_VERSION_CODE = 4
         val DEFAULT_PINNED_APPS = listOf(
             "shortcut_maps",
             "shortcut_media",

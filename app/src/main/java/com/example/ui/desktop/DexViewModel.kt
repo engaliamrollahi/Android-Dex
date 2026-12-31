@@ -27,6 +27,7 @@ import com.example.core.model.DockPosition
 import com.example.core.model.DrawerLayoutMode
 import com.example.core.model.EnvironmentDiagnostics
 import com.example.core.model.EnvironmentMode
+import com.example.core.model.PlayUpdateMode
 import com.example.core.model.WallpaperPreset
 import com.example.core.model.WorkspaceProfile
 import com.example.core.storage.DexPreferencesRepository
@@ -494,6 +495,8 @@ class DexViewModel(application: Application) : AndroidViewModel(application) {
     fun setShowMediaWidget(enabled: Boolean) = updateSettings { it.copy(showMediaWidget = enabled) }
     fun setStartupTab(tab: DexTab) = updateSettings { it.copy(startupTab = tab) }
     fun setLanguage(lang: AppLanguage) = updateSettings { it.copy(language = lang) }
+    fun setAutoCheckPlayUpdates(enabled: Boolean) = updateSettings { it.copy(autoCheckPlayUpdates = enabled) }
+    fun setPreferredUpdateMode(mode: PlayUpdateMode) = updateSettings { it.copy(preferredUpdateMode = mode) }
 
     fun togglePinApp(appId: String) = updateSettings { current ->
         val updated = if (appId in current.pinnedAppIds) {

@@ -19,6 +19,7 @@ import com.example.core.model.DexTab
 import com.example.core.model.DexThemeMode
 import com.example.core.model.DockPosition
 import com.example.core.model.DrawerLayoutMode
+import com.example.core.model.PlayUpdateMode
 import com.example.core.model.WallpaperPreset
 import com.example.core.model.WorkspaceProfile
 import kotlinx.coroutines.flow.Flow
@@ -61,6 +62,8 @@ class DexPreferencesRepository(private val context: Context) {
         val HIDDEN_APP_IDS = stringSetPreferencesKey("hidden_app_ids")
         val RECENT_APP_IDS = stringPreferencesKey("recent_app_ids_csv")
         val PROFILES_JSON = stringPreferencesKey("workspace_profiles_json")
+        val AUTO_CHECK_PLAY_UPDATES = booleanPreferencesKey("auto_check_play_updates")
+        val PREFERRED_UPDATE_MODE = stringPreferencesKey("preferred_update_mode")
     }
 
     val settingsFlow: Flow<DexSettings> = context.dexDataStore.data
@@ -114,6 +117,8 @@ class DexPreferencesRepository(private val context: Context) {
             put("favoriteAppIds", JSONArray(settings.favoriteAppIds.toList()))
             put("hiddenAppIds", JSONArray(settings.hiddenAppIds.toList()))
             put("profiles", serializeProfiles(settings.profiles))
+            put("autoCheckPlayUpdates", settings.autoCheckPlayUpdates)
+            put("preferredUpdateMode", settings.preferredUpdateMode.id)
         }
         return root.toString(2)
     }
@@ -170,6 +175,8 @@ class DexPreferencesRepository(private val context: Context) {
             favoriteAppIds = favorites,
             hiddenAppIds = hidden,
             profiles = profiles,
+            autoCheckPlayUpdates = json.optBoolean("autoCheckPlayUpdates", current.autoCheckPlayUpdates),
+            preferredUpdateMode = PlayUpdateMode.fromId(json.optString("preferredUpdateMode", current.preferredUpdateMode.id)),
         )
     }
 
@@ -215,6 +222,8 @@ class DexPreferencesRepository(private val context: Context) {
             hiddenAppIds = this[Keys.HIDDEN_APP_IDS] ?: emptySet(),
             recentAppIds = recent,
             profiles = profiles,
+            autoCheckPlayUpdates = this[Keys.AUTO_CHECK_PLAY_UPDATES] ?: true,
+            preferredUpdateMode = PlayUpdateMode.fromId(this[Keys.PREFERRED_UPDATE_MODE]),
         )
     }
 
@@ -248,6 +257,8 @@ class DexPreferencesRepository(private val context: Context) {
         this[Keys.HIDDEN_APP_IDS] = settings.hiddenAppIds
         this[Keys.RECENT_APP_IDS] = settings.recentAppIds.distinct().take(12).joinToString(",")
         this[Keys.PROFILES_JSON] = serializeProfiles(settings.profiles).toString()
+        this[Keys.AUTO_CHECK_PLAY_UPDATES] = settings.autoCheckPlayUpdates
+        this[Keys.PREFERRED_UPDATE_MODE] = settings.preferredUpdateMode.id
     }
 
     private fun serializeProfiles(profiles: List<WorkspaceProfile>): JSONArray = JSONArray().apply {

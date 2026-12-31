@@ -6,7 +6,9 @@ import com.example.core.model.AppCompatibility
 import com.example.core.model.AppLanguage
 import com.example.core.model.DexSettings
 import com.example.core.model.DexThemeMode
+import com.example.core.model.PlayUpdateMode
 import com.example.core.strings.getDexStrings
+import com.example.core.update.PlayUpdateManager
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -16,8 +18,18 @@ class AndroidDexUnitTest {
 
     @Test
     fun versionMetadata_isIncremented() {
-        assertTrue(DexSettings.APP_VERSION_CODE >= 3)
-        assertEquals("1.2.0", DexSettings.APP_VERSION_NAME)
+        assertTrue(DexSettings.APP_VERSION_CODE >= 4)
+        assertEquals("1.3.0", DexSettings.APP_VERSION_NAME)
+    }
+
+    @Test
+    fun playUpdateFormatting_andModeParsing() {
+        assertEquals("0 KB", PlayUpdateManager.formatBytes(0L))
+        assertEquals("512 KB", PlayUpdateManager.formatBytes(512L * 1024L))
+        assertEquals("2.5 MB", PlayUpdateManager.formatBytes((2.5 * 1024 * 1024).toLong()))
+        assertEquals(PlayUpdateMode.FLEXIBLE, PlayUpdateMode.fromId("flexible"))
+        assertEquals(PlayUpdateMode.IMMEDIATE, PlayUpdateMode.fromId("immediate"))
+        assertEquals(PlayUpdateMode.FLEXIBLE, PlayUpdateMode.fromId("unknown"))
     }
 
     @Test
