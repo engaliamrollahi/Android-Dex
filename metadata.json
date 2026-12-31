@@ -1,0 +1,6 @@
+{
+  "name": "Android Dex",
+  "description": "A DeX-inspired automotive desktop environment with official Android Auto Car App Library integration, customizable workspaces, bilingual Persian/English UI, and honest app compatibility diagnostics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

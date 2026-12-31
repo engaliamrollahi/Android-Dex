@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">Android Dex</string>
+    <string name="car_app_service_label">Android Dex Auto</string>
+    <string name="car_home_title">Android Dex</string>
+    <string name="car_catalog_title">Compatible Apps</string>
+    <string name="car_status_title">System Status</string>
+    <string name="car_driving_notice">Templated Android Auto interface designed for minimal driver distraction.</string>
+    <string name="cd_app_icon">Android Dex emblem</string>
+    <string name="cd_wallpaper">Desktop wallpaper background</string>
+    <string name="cd_showcase_banner">Automotive widescreen cockpit dashboard preview</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_close">Close panel</string>
+    <string name="cd_minimize">Minimize panel</string>
+    <string name="cd_maximize">Toggle expand panel</string>
+    <string name="cd_pin">Pin or unpin shortcut</string>
+    <string name="cd_favorite">Toggle favorite</string>
+    <string name="cd_search">Search apps</string>
+</resources>

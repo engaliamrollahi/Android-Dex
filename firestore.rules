@@ -1,0 +1,83 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default-deny global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core security helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Strict validation helper for CloudProfile documents
+    function isValidCloudProfile(data, ownerUid) {
+      return data.userId is string && data.userId == ownerUid &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 40 &&
+             data.themeMode in ['dark', 'light', 'amoled', 'auto'] &&
+             data.accentColor in ['cyan', 'sapphire', 'emerald', 'amber', 'violet'] &&
+             data.density in ['compact', 'balanced', 'spacious'] &&
+             data.dockPosition in ['bottom', 'left_rail'] &&
+             data.wallpaperPreset in ['cockpit', 'aurora', 'daylight', 'custom'] &&
+             data.drivingSafe is bool &&
+             data.language in ['en', 'fa'] &&
+             data.pinnedAppIds is list &&
+             data.pinnedAppIds.size() <= 12 &&
+             (data.pinnedAppIds.size() == 0 || data.pinnedAppIds[0] is string) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // Per-user Android Dex workspace profiles
+    match /users/{userId}/profiles/{profileId} {
+      allow get: if isOwner(userId) && isValidId(profileId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(profileId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'name', 'themeMode', 'accentColor', 'density',
+                         'dockPosition', 'wallpaperPreset', 'drivingSafe', 'language',
+                         'pinnedAppIds', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'name', 'themeMode', 'accentColor', 'density',
+                         'dockPosition', 'wallpaperPreset', 'drivingSafe', 'language',
+                         'pinnedAppIds', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidCloudProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(profileId) &&
+                       isValidCloudProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'name', 'themeMode', 'accentColor', 'density',
+                         'dockPosition', 'wallpaperPreset', 'drivingSafe', 'language',
+                         'pinnedAppIds', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(profileId);
+    }
+  }
+}

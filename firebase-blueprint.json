@@ -1,0 +1,83 @@
+{
+  "entities": {
+    "CloudProfile": {
+      "title": "CloudProfile",
+      "description": "User-owned Android Dex workspace profile synced to Firestore.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning user."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the workspace profile (1..40 chars)."
+        },
+        "themeMode": {
+          "type": "string",
+          "enum": ["dark", "light", "amoled", "auto"]
+        },
+        "accentColor": {
+          "type": "string",
+          "enum": ["cyan", "sapphire", "emerald", "amber", "violet"]
+        },
+        "density": {
+          "type": "string",
+          "enum": ["compact", "balanced", "spacious"]
+        },
+        "dockPosition": {
+          "type": "string",
+          "enum": ["bottom", "left_rail"]
+        },
+        "wallpaperPreset": {
+          "type": "string",
+          "enum": ["cockpit", "aurora", "daylight", "custom"]
+        },
+        "drivingSafe": {
+          "type": "boolean",
+          "description": "Whether driving safe mode is enabled in this profile."
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "fa"]
+        },
+        "pinnedAppIds": {
+          "type": "array",
+          "description": "Bounded list (<= 12) of pinned app shortcut IDs."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on writes."
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "themeMode",
+        "accentColor",
+        "density",
+        "dockPosition",
+        "wallpaperPreset",
+        "drivingSafe",
+        "language",
+        "pinnedAppIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/profiles/{profileId}": {
+      "schema": {
+        "$ref": "#/entities/CloudProfile"
+      },
+      "description": "Per-user synced Android Dex workspace profiles isolated strictly by userId wildcard."
+    }
+  }
+}

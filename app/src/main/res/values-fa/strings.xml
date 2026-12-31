@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">Android Dex</string>
+    <string name="car_app_service_label">Android Dex خودرو</string>
+    <string name="car_home_title">Android Dex</string>
+    <string name="car_catalog_title">برنامه‌های سازگار</string>
+    <string name="car_status_title">وضعیت سیستم</string>
+    <string name="car_driving_notice">رابط رسمی قالب‌بندی‌شده اندروید اتو با کمترین حواس‌پرتی راننده.</string>
+    <string name="cd_app_icon">نشان Android Dex</string>
+    <string name="cd_wallpaper">پس‌زمینه دسکتاپ</string>
+    <string name="cd_showcase_banner">نمایشگر عریض داشبورد خودرو</string>
+    <string name="cd_back">بازگشت</string>
+    <string name="cd_close">بستن پنجره</string>
+    <string name="cd_minimize">کوچک‌کردن پنجره</string>
+    <string name="cd_maximize">تغییر اندازه پنجره</string>
+    <string name="cd_pin">سنجاق یا برداشتن میان‌بر</string>
+    <string name="cd_favorite">افزودن به علاقه‌مندی‌ها</string>
+    <string name="cd_search">جستجوی برنامه‌ها</string>
+</resources>
